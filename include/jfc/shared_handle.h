@@ -115,28 +115,23 @@ namespace jfc {
             return m_pControl.use_count();
         }
         
-        /// \brief equality operators
-        [[nodiscard]] bool operator==(const shared_handle<handle_type> &b) const noexcept {
+        [[nodiscard]] bool operator==(const shared_handle<handle_type> &aOther) const noexcept {
             return 
-                m_Handle   == b.m_Handle && 
-                m_pControl == b.m_pControl;
+                m_Handle   == aOther.m_Handle && 
+                m_pControl == aOther.m_pControl;
         }
 
-        /// \brief copy semantics
-        shared_handle(const shared_handle<handle_type> &b) = default;
-        /// \brief copy semantics. 
-        shared_handle &operator=(const shared_handle<handle_type> &b) = default;
+        shared_handle(const shared_handle<handle_type> &aOther) = default;
+        shared_handle &operator=(const shared_handle<handle_type> &aOther) = default;
 
-        /// \brief move semantics. 
-        shared_handle(shared_handle<handle_type> &&b) noexcept
-        : m_Handle(std::exchange(b.m_Handle, handle_type{}))
-        , m_pControl(std::move(b.m_pControl))
+        shared_handle(shared_handle<handle_type> &&aOther) noexcept
+        : m_Handle(std::exchange(aOther.m_Handle, handle_type{}))
+        , m_pControl(std::move(aOther.m_pControl))
         {}
-        /// \brief move semantics
-        shared_handle &operator=(shared_handle<handle_type> &&b) noexcept {
-            if (this != &b) {
-                m_Handle = std::exchange(b.m_Handle, handle_type{});
-                m_pControl = std::move(b.m_pControl);
+        shared_handle &operator=(shared_handle<handle_type> &&aOther) noexcept {
+            if (this != &aOther) {
+                m_Handle = std::exchange(aOther.m_Handle, handle_type{});
+                m_pControl = std::move(aOther.m_pControl);
             }
             return *this;
         }

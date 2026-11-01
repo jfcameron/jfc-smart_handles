@@ -58,39 +58,35 @@ namespace jfc {
             return m_pControl.expired();
         }
 
-        /// \brief copy semantics
-        weak_handle(const weak_handle<handle_type> &b) = default;
-        /// \brief copy semantics. 
-        weak_handle &operator=(const weak_handle<handle_type> &b) = default;
+        weak_handle(const weak_handle<handle_type> &aOther) = default;
+        weak_handle &operator=(const weak_handle<handle_type> &aOther) = default;
 
-        /// \brief move semantics. 
-        weak_handle(weak_handle<handle_type> &&b) noexcept
-        : m_Handle(b.m_Handle)
-        , m_pControl(std::move(b.m_pControl))
+        weak_handle(weak_handle<handle_type> &&aOther) noexcept
+        : m_Handle(aOther.m_Handle)
+        , m_pControl(std::move(aOther.m_pControl))
         {
-            b.m_Handle = handle_type{};
+            aOther.m_Handle = handle_type{};
         }
-        /// \brief move semantics
-        weak_handle &operator=(weak_handle<handle_type> &&b) noexcept {
-            if (this != &b) {
-                m_Handle = b.m_Handle;
-                m_pControl = std::move(b.m_pControl);
+        weak_handle &operator=(weak_handle<handle_type> &&aOther) noexcept {
+            if (this != &aOther) {
+                m_Handle = aOther.m_Handle;
+                m_pControl = std::move(aOther.m_pControl);
 
-                b.m_Handle = handle_type{};
+                aOther.m_Handle = handle_type{};
             }
 
             return *this;
         }
 
         /// \brief weak handle from shared handle copy semantics
-        weak_handle(const shared_handle_type &handle)
-        : m_Handle(handle.m_Handle)
-        , m_pControl(handle.m_pControl)
+        weak_handle(const shared_handle_type &aHandle)
+        : m_Handle(aHandle.m_Handle)
+        , m_pControl(aHandle.m_pControl)
         {}
         /// \brief weak handle from shared handle copy semantics
-        weak_handle &operator=(const shared_handle_type &handle) {
-            m_Handle = handle.m_Handle;
-            m_pControl = handle.m_pControl;
+        weak_handle &operator=(const shared_handle_type &aHandle) {
+            m_Handle = aHandle.m_Handle;
+            m_pControl = aHandle.m_pControl;
 
             return *this;
         }

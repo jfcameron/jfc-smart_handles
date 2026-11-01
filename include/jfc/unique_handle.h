@@ -105,31 +105,29 @@ namespace jfc {
             return m_Handle;
         }
 
-        /// \brief equality semantics
-        [[nodiscard]] bool operator==(const unique_handle &b) const noexcept {
-            return m_Handle == b.m_Handle;
+        [[nodiscard]] bool operator==(const unique_handle &aOther) const noexcept {
+            return m_Handle == aOther.m_Handle;
         }
 
-        /// \brief move semantics
-        unique_handle(unique_handle &&b) noexcept(std::is_nothrow_move_constructible_v<deleter_type>)
-        : m_IsOwner(std::exchange(b.m_IsOwner, false))
-        , m_Handle(std::exchange(b.m_Handle, handle_type{}))
-        , m_Deleter(std::move(b.m_Deleter))
+        unique_handle(unique_handle &&aOther) noexcept(std::is_nothrow_move_constructible_v<deleter_type>)
+        : m_IsOwner(std::exchange(aOther.m_IsOwner, false))
+        , m_Handle(std::exchange(aOther.m_Handle, handle_type{}))
+        , m_Deleter(std::move(aOther.m_Deleter))
         {
-            b.forget_deleter();
+            aOther.forget_deleter();
         }
 
         /// \brief move semantics. Not noexcept: it releases the handle this instance owns, which
         /// runs the user's deleter.
-        unique_handle &operator=(unique_handle &&b) {
-            if (this != &b) {
-                const auto wasOwner = std::exchange(m_IsOwner, std::exchange(b.m_IsOwner, false));
-                const auto oldHandle = std::exchange(m_Handle, std::exchange(b.m_Handle, handle_type{}));
+        unique_handle &operator=(unique_handle &&aOther) {
+            if (this != &aOther) {
+                const auto wasOwner = std::exchange(m_IsOwner, std::exchange(aOther.m_IsOwner, false));
+                const auto oldHandle = std::exchange(m_Handle, std::exchange(aOther.m_Handle, handle_type{}));
                 auto oldDeleter = std::move(m_Deleter);
 
-                m_Deleter = std::move(b.m_Deleter);
+                m_Deleter = std::move(aOther.m_Deleter);
 
-                b.forget_deleter();
+                aOther.forget_deleter();
 
                 if (wasOwner) oldDeleter(oldHandle);
             }
@@ -137,12 +135,9 @@ namespace jfc {
             return *this;
         }
 
-        /// \brief explicitly disallowing copy semantics
         unique_handle(const unique_handle &) = delete;
-        /// \brief explicitly disallowing copy semantics
         unique_handle &operator=(const unique_handle &) = delete;
 
-        /// \brief standard constructor
         unique_handle(handle_type aValue, deleter_type aDeleter)
         : m_IsOwner(true)
         , m_Handle(aValue)
